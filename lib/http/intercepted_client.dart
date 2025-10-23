@@ -373,7 +373,7 @@ class InterceptedClient extends BaseClient {
         _retryCount += 1;
         await Future.delayed(retryPolicy!
             .delayRetryAttemptOnResponse(retryAttempt: _retryCount));
-        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount));
+        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount) ?? timeout);
       }
     } on Exception catch (error, stackTrace) {
       if (retryPolicy != null &&
@@ -382,7 +382,7 @@ class InterceptedClient extends BaseClient {
         _retryCount += 1;
         await Future.delayed(retryPolicy!
             .delayRetryAttemptOnException(retryAttempt: _retryCount));
-        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount));
+        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount) ?? timeout);
       } else {
         await _interceptError(
           request: request,
