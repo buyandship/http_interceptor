@@ -69,8 +69,7 @@ abstract class RetryPolicy {
   ///
   /// Returns the delay duration. Default is no delay (Duration.zero).
   /// Consider implementing exponential backoff for production use.
-  Duration delayRetryAttemptOnException({required int retryAttempt}) =>
-      Duration.zero;
+  Duration delayRetryAttemptOnException({required int retryAttempt}) => Duration.zero;
 
   /// Delay before retrying when a response indicates retry is needed.
   ///
@@ -78,6 +77,14 @@ abstract class RetryPolicy {
   ///
   /// Returns the delay duration. Default is no delay (Duration.zero).
   /// Consider implementing exponential backoff for production use.
-  Duration delayRetryAttemptOnResponse({required int retryAttempt}) =>
-      Duration.zero;
+  Duration delayRetryAttemptOnResponse({required int retryAttempt}) => Duration.zero;
+
+  /// Timeout duration for each retry attempt.
+  ///   
+  /// [retryAttempt] - The current retry attempt number (1-based)
+  /// 
+  /// Returns the timeout duration for this retry attempt.
+  /// If null, the default requestTimeout from InterceptedClient will be used.
+  /// Consider setting a timeout to avoid hanging requests.
+  Duration? requestTimeoutOnRetryAttempt({required int retryAttempt}) => null;
 }

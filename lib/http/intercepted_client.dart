@@ -277,13 +277,14 @@ class InterceptedClient extends BaseClient {
     bool isStream = false,
   }) async {
     _retryCount = 0; // Reset retry count for each new request
-    return _attemptRequestWithRetries(request, isStream: isStream);
+    return _attemptRequestWithRetries(request, isStream: isStream, timeout: requestTimeout);
   }
 
   /// Internal method that handles the actual request with retry logic
   Future<BaseResponse> _attemptRequestWithRetries(
     BaseRequest request, {
     bool isStream = false,
+    required Duration? timeout,
   }) async {
     BaseResponse response;
 
@@ -293,7 +294,7 @@ class InterceptedClient extends BaseClient {
 
       late final StreamedResponse stream;
 
-      if (requestTimeout == null) {
+      if (timeout == null) {
         stream = await _inner.send(interceptedRequest);
       } else {
         // Use a completer to properly handle timeout and cancellation
@@ -304,7 +305,7 @@ class InterceptedClient extends BaseClient {
         // Set up timeout with proper cleanup
         bool isCompleted = false;
 
-        final Timer timeoutTimer = Timer(requestTimeout!, () {
+        final Timer timeoutTimer = Timer(timeout, () {
           if (!isCompleted) {
             isCompleted = true;
             if (onRequestTimeout != null) {
@@ -335,7 +336,7 @@ class InterceptedClient extends BaseClient {
               // Default timeout behavior
               if (!completer.isCompleted) {
                 completer.completeError(Exception(
-                    'Request timeout after ${requestTimeout!.inMilliseconds}ms'));
+                    'Request timeout after ${timeout.inMilliseconds}ms'));
               }
             }
           }
@@ -371,7 +372,7 @@ class InterceptedClient extends BaseClient {
         _retryCount += 1;
         await Future.delayed(retryPolicy!
             .delayRetryAttemptOnResponse(retryAttempt: _retryCount));
-        return _attemptRequestWithRetries(request, isStream: isStream);
+        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount));
       }
     } on Exception catch (error, stackTrace) {
       if (retryPolicy != null &&
@@ -380,7 +381,7 @@ class InterceptedClient extends BaseClient {
         _retryCount += 1;
         await Future.delayed(retryPolicy!
             .delayRetryAttemptOnException(retryAttempt: _retryCount));
-        return _attemptRequestWithRetries(request, isStream: isStream);
+        return _attemptRequestWithRetries(request, isStream: isStream, timeout: retryPolicy!.requestTimeoutOnRetryAttempt(retryAttempt: _retryCount));
       } else {
         await _interceptError(
           request: request,
