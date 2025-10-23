@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart';
@@ -335,7 +336,7 @@ class InterceptedClient extends BaseClient {
             } else {
               // Default timeout behavior
               if (!completer.isCompleted) {
-                completer.completeError(Exception(
+                completer.completeError(SocketException(
                     'Request timeout after ${timeout.inMilliseconds}ms'));
               }
             }
